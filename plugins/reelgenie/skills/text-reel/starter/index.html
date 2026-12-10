@@ -1,0 +1,249 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Light background","default":"#f1ede4"},
+    {"id":"ink","type":"color","label":"Dark colour","default":"#15141f"},
+    {"id":"accent","type":"color","label":"Accent","default":"#6d4aff"},
+    {"id":"cta","type":"string","label":"Last line","default":"free skill · link in bio"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #f1ede4; --ink: #15141f; --accent: #6d4aff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; font-weight: 900; color: var(--ink); }
+      #stage, .full, .page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .mono { font-family: "JetBrains Mono", monospace; font-weight: 500; letter-spacing: 0; }
+      .acc { color: var(--accent); }
+      #light { background: var(--ground); }
+      #dark { background: var(--ink); }
+
+      /* A statement: two centred lines inside the band the apps leave free (x 120 to 900). */
+      .st { position: absolute; left: 120px; top: 650px; width: 780px; text-align: center; font-size: 85px; line-height: 1.06; letter-spacing: -0.035em; }
+      .st span { display: block; white-space: nowrap; }
+      .st.big { top: 600px; font-size: 118px; line-height: 1.04; }
+
+      /* ── Pendulum ──────────────────────────────────────────────────────
+         #pend hangs from a pivot above the frame and swings. #mA is everything left of the string,
+         #mB everything right of it. Each is a window: it turns with the string, and its .in turns back
+         by the same amount so the words inside stay upright. */
+      #pend { position: absolute; left: 540px; top: -1182px; width: 0; height: 0; }
+      #string { position: absolute; left: -1.5px; top: 0; width: 3px; height: 2032px; background: var(--ink); box-shadow: 14px 0 10px rgba(21, 20, 31, 0.13); }
+      #bob { position: absolute; left: -32px; top: 2000px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a48dff, var(--accent) 60%); box-shadow: 0 10px 26px rgba(109, 74, 255, 0.45); }
+      .ghost { position: absolute; left: 540px; top: -1182px; width: 0; height: 0; }
+      .ghost div { position: absolute; left: -32px; top: 2000px; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); }
+      #pg1 div { opacity: 0.3; } #pg2 div { opacity: 0.14; }
+      .mask { position: absolute; top: -1182px; width: 3000px; height: 3600px; overflow: hidden; }
+      .mask .in { position: absolute; left: 0; top: 0; width: 3000px; height: 3600px; }
+      #mA { left: -2460px; }
+      #mA .page { left: 2460px; top: 1182px; }
+      #mB { left: 540px; }
+      #mB .page { left: -540px; top: 1182px; }
+      #aD { background: var(--ink); }
+
+      /* ── Lamp ──────────────────────────────────────────────────────────
+         #cone is a wedge of light hanging from the ball. Same trick: it turns, its .in turns back. */
+      #cone { position: absolute; left: -660px; top: 400px; width: 2400px; height: 2400px; }
+      #cone .in { position: absolute; left: 0; top: 0; width: 2400px; height: 2400px; }
+      #cone .page { left: 660px; top: -400px; background: var(--ground); }
+      .ball { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a48dff, var(--accent) 60%); }
+      #glow { position: absolute; left: -68px; top: -68px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(164, 141, 255, 0.75) 0%, rgba(164, 141, 255, 0) 68%); }
+
+      /* ── How it works ───────────────────────────────────────────────── */
+      #how-title { position: absolute; left: 120px; top: 296px; font-size: 64px; letter-spacing: -0.035em; white-space: nowrap; }
+      #rail, #rail-fill { position: absolute; left: 148px; top: 472px; width: 4px; height: 544px; border-radius: 2px; }
+      #rail { background: #d5cfc2; }
+      #rail-fill { background: var(--accent); }
+      .step { position: absolute; left: 210px; width: 660px; }
+      .step .n { display: block; font-size: 28px; letter-spacing: 0.1em; color: var(--accent); }
+      .step .h { display: block; margin-top: 8px; font-size: 70px; line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; }
+      .step .ui { margin-top: 22px; }
+      #s1 { top: 412px; } #s2 { top: 684px; } #s3 { top: 956px; }
+      #u1 { display: inline-block; font-size: 32px; padding: 14px 22px; border-radius: 14px; background: var(--ink); color: var(--ground); white-space: nowrap; }
+      #u2 { display: inline-block; font-size: 31px; padding: 18px 24px; border-radius: 16px; background: #fff; border: 2px solid #d5cfc2; white-space: nowrap; }
+      #u2-t { display: inline-block; }
+      #u3 { position: relative; display: inline-block; width: 300px; height: 84px; border-radius: 42px; background: var(--accent); color: var(--ground); font-size: 38px; letter-spacing: -0.02em; }
+      #u3 span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #u3-done { background: var(--ink); border-radius: 42px; }
+      #u3-where { display: block; margin-top: 16px; font-size: 28px; color: #6b6878; white-space: nowrap; }
+
+      /* ── Close: the ball is the dot in the name ─────────────────────── */
+      #name-a { position: absolute; left: 0; top: 700px; width: 610px; text-align: right; font-size: 92px; letter-spacing: -0.04em; white-space: nowrap; }
+      #name-b { position: absolute; left: 654px; top: 700px; font-size: 92px; letter-spacing: -0.04em; white-space: nowrap; }
+      #cta-wrap { position: absolute; left: 120px; top: 880px; width: 780px; text-align: center; }
+      #cta { display: inline-block; font-size: 34px; padding: 24px 38px; border-radius: 999px; background: var(--ink); color: var(--ground); white-space: nowrap; }
+
+      #shade { background: radial-gradient(ellipse 78% 62% at 50% 42%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.17) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="22" data-track-index="1">
+        <div class="full" id="light">
+          <!-- shown once the lamp has lit the whole frame -->
+          <p class="st big" id="lt2"><span>EVERY</span><span>FRAME IS</span><span class="acc">CODE.</span></p>
+
+          <div id="how">
+            <p id="how-title">how it <span class="acc">works</span></p>
+            <div id="rail" data-layout-ignore></div>
+            <div id="rail-fill" data-layout-ignore></div>
+            <div class="step" id="s1"><span class="mono n">STEP 01</span><span class="h">Install the skill</span><div class="ui"><span class="mono" id="u1">✓ text-reel installed</span></div></div>
+            <div class="step" id="s2"><span class="mono n">STEP 02</span><span class="h">Describe your reel</span><div class="ui"><span class="mono" id="u2"><span id="u2-t">“a 20s reel about my launch”</span></span></div></div>
+            <div class="step" id="s3"><span class="mono n">STEP 03</span><span class="h">Approve it</span><div class="ui"><span id="u3"><span id="u3-go">Approve</span><span id="u3-done">✓ Posted</span></span><span class="mono" id="u3-where">Instagram · TikTok · YouTube</span></div></div>
+          </div>
+
+          <div id="close">
+            <p id="name-a"><span id="name-a-t">reelgenie</span></p>
+            <p id="name-b"><span id="name-b-t">app</span></p>
+            <div id="cta-wrap"><p class="mono" id="cta" data-var-text="cta">free skill · link in bio</p></div>
+          </div>
+        </div>
+
+        <!-- Pendulum windows. A = left of the string, B = right of it. -->
+        <div class="mask" id="mA" data-layout-allow-overlap data-layout-allow-overflow><div class="in"><div class="page">
+          <p class="st" id="a1"><span>I TYPED</span><span>ONE SENTENCE.</span></p>
+          <p class="st" id="a2"><span>CLAUDE MADE</span><span>THIS REEL.</span></p>
+          <p class="st" id="a4"><span>JUST ONE</span><span class="acc">FREE SKILL.</span></p>
+          <div class="page" id="aD" style="left: 0; top: 0"></div>
+        </div></div></div>
+        <div class="mask" id="mB" data-layout-allow-overlap data-layout-allow-overflow><div class="in"><div class="page">
+          <p class="st" id="b1"><span>I TYPED</span><span class="acc">ONE SENTENCE.</span></p>
+          <p class="st" id="b3"><span>NO EDITOR.</span><span>NO CAMERA.</span></p>
+          <p class="st" id="b5"><span>POSTED WHEN</span><span class="acc">I SAY YES.</span></p>
+        </div></div></div>
+        <div class="ghost" id="pg2" data-layout-ignore><div></div></div>
+        <div class="ghost" id="pg1" data-layout-ignore><div></div></div>
+        <div id="pend" data-layout-ignore><div id="string"></div><div id="bob"></div></div>
+
+        <!-- Lamp world -->
+        <div class="full" id="dark" data-layout-ignore></div>
+        <div id="cone" data-layout-ignore><div class="in"><div class="page">
+          <p class="st big" id="lt1"><span>EVERY</span><span>FRAME IS</span><span class="acc">CODE.</span></p>
+        </div></div></div>
+
+        <div class="ball" id="ball" data-layout-ignore><div id="glow"></div></div>
+        <div class="full" id="shade" data-layout-ignore></div>
+      </div>
+      <audio id="score" class="clip" src="assets/score.wav" data-start="0" data-duration="22" data-track-index="10" data-volume="1"></audio>
+      <audio id="sfx-typing" class="clip" src="assets/sfx/typing.mp3" data-start="14.3" data-duration="1.25" data-track-index="11" data-volume="0.45"></audio>
+      <audio id="sfx-click" class="clip" src="assets/sfx/click.mp3" data-start="17.05" data-duration="0.3" data-track-index="12" data-volume="0.6"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const later = { immediateRender: false };
+      const show = (el, t) => tl.set(el, { opacity: 1 }, t);
+      const hide = (el, t) => tl.set(el, { opacity: 0 }, t);
+
+      // Starting states. Everything after this is fromTo with `later`, so frame 0 stays as set here.
+      gsap.set(["#pend", ".ghost"], { transformOrigin: "0px 0px" });
+      gsap.set("#mA, #mA .in", { transformOrigin: "100% 0%" });
+      gsap.set("#mB, #mB .in", { transformOrigin: "0% 0%" });
+      gsap.set("#cone, #cone .in", { transformOrigin: "50% 0%" });
+      gsap.set(["#a2", "#a4", "#aD", "#b3", "#b5", "#dark", "#cone", "#ball", "#lt2", "#how-title", "#rail", "#rail-fill", ".step", "#u1", "#u2", "#u3", "#u3-done", "#u3-where", "#name-a", "#name-b", "#cta"], { opacity: 0 });
+      gsap.set("#rail-fill", { transformOrigin: "50% 0%", scaleY: 0 });
+
+      // Every move below lands on the beat of score.json (one beat = 0.55 s; a swing = two beats).
+      // ── 1. Pendulum (0 – 6.6) ────────────────────────────────────────────
+      // It never pauses. Each pass takes SWING seconds and leaves the next statement behind the string.
+      const SWING = 1.1, ANGLE = 16; // degrees either side; positive puts the ball on the left
+      const TURN = ["#pend", "#mA", "#mB"], BACK = ["#mA .in", "#mB .in"];
+      gsap.set(TURN, { rotation: -ANGLE });
+      gsap.set(BACK, { rotation: ANGLE });
+      gsap.set(".ghost", { rotation: -ANGLE });
+      for (let k = 0; k < 6; k++) {
+        const from = k % 2 ? ANGLE : -ANGLE;
+        tl.fromTo(TURN, { rotation: from }, { rotation: -from, duration: SWING, ease: "sine.inOut", ...later }, k * SWING);
+        ["#pg1", "#pg2"].forEach((g, i) => tl.fromTo(g, { rotation: from }, { rotation: -from, duration: SWING, ease: "sine.inOut", ...later }, k * SWING + 0.035 * (i + 1)));
+        tl.fromTo(BACK, { rotation: -from }, { rotation: from, duration: SWING, ease: "sine.inOut", ...later }, k * SWING);
+      }
+      // At each end of a swing one window is empty, so that is when its words are changed.
+      hide("#a1", SWING); show("#a2", SWING);         // pass 1 leaves "CLAUDE MADE THIS REEL."
+      hide("#b1", 2 * SWING); show("#b3", 2 * SWING); // pass 2 leaves "NO EDITOR. NO CAMERA."
+      hide("#a2", 3 * SWING); show("#a4", 3 * SWING); // pass 3 leaves "JUST ONE FREE SKILL."
+      hide("#b3", 4 * SWING); show("#b5", 4 * SWING); // pass 4 leaves "POSTED WHEN I SAY YES."
+      hide("#a4", 5 * SWING); show("#aD", 5 * SWING); // pass 5 leaves the dark
+      const T2 = 6 * SWING; // 6.6
+      show("#dark", T2); hide(["#pend", "#mA", "#mB", ".ghost"], T2);
+
+      // ── 2. Lamp (6.6 – 11) ───────────────────────────────────────────────
+      // The ball flies up and becomes a lamp. Its light sweeps over the words, then fills the frame.
+      const B = "#ball";
+      show(B, T2);
+      tl.fromTo(B, { x: 1100, y: 771 }, { x: 540, y: 400, duration: 0.6, ease: "power2.inOut" }, T2);
+      const WEDGE = "polygon(50% 0%, 26% 100%, 74% 100%)";
+      gsap.set("#cone", { rotation: 24 }); gsap.set("#cone .in", { rotation: -24 });
+      show("#cone", 7.15);
+      tl.fromTo("#cone", { clipPath: "polygon(50% 0%, 50% 100%, 50% 100%)" }, { clipPath: WEDGE, duration: 0.4, ease: "power2.out" }, 7.15);
+      const sweep = (a, b, t, d) => {
+        tl.fromTo("#cone", { rotation: a }, { rotation: b, duration: d, ease: "sine.inOut", ...later }, t);
+        tl.fromTo("#cone .in", { rotation: -a }, { rotation: -b, duration: d, ease: "sine.inOut", ...later }, t);
+      };
+      sweep(24, -22, 7.55, 1.15);
+      sweep(-22, 0, 8.7, 0.75);
+      tl.fromTo("#cone", { clipPath: WEDGE }, { clipPath: "polygon(50% 0%, -60% 100%, 160% 100%)", duration: 0.5, ease: "power2.inOut", ...later }, 9.6);
+      show("#lt2", 9.6);
+      tl.fromTo("#dark", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.in", ...later }, 9.75);
+      hide("#cone", 10.1);
+      tl.fromTo("#glow", { opacity: 1 }, { opacity: 0.4, duration: 0.4, ...later }, 9.75);
+
+      // ── 3. How it works (11 – 18.2) ──────────────────────────────────────
+      // The ball comes down a rail. A step appears when the ball reaches it.
+      const NODE = [472, 744, 1016], RX = 150;
+      tl.fromTo("#lt2", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power2.in", ...later }, 11.0);
+      tl.fromTo(B, { x: 540 }, { x: RX, duration: 0.7, ease: "power2.inOut", ...later }, 11.4);
+      tl.fromTo(B, { y: 400 }, { y: NODE[0], duration: 0.7, ease: "power2.in", ...later }, 11.4);
+      tl.fromTo(B, { scale: 1 }, { scale: 0.6, duration: 0.7, ease: "power2.inOut" }, 11.4);
+      tl.fromTo("#how-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 11.55);
+      tl.fromTo(["#rail", "#rail-fill"], { opacity: 0 }, { opacity: 1, duration: 0.25 }, 11.8);
+      const arrive = (id, t) => {
+        tl.fromTo(id, { opacity: 0, x: -24, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.35, ease: "expo.out", ...later }, t);
+        tl.fromTo(B, { scale: 0.86 }, { scale: 0.6, duration: 0.3, ease: "back.out(3)", ...later }, t);
+      };
+      const travel = (i, t, prev) => {
+        tl.fromTo(B, { y: NODE[i - 1] }, { y: NODE[i], duration: 0.5, ease: "power3.inOut", ...later }, t);
+        tl.fromTo("#rail-fill", { scaleY: (i - 1) / 2 }, { scaleY: i / 2, duration: 0.5, ease: "power3.inOut", ...later }, t);
+        tl.fromTo(prev, { opacity: 1 }, { opacity: 0.34, duration: 0.3, ...later }, t);
+      };
+      const pop = (id, t) => tl.fromTo(id, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)", ...later }, t);
+      arrive("#s1", 12.1); pop("#u1", 12.2);
+      travel(1, 13.25, "#s1"); arrive("#s2", 13.75); pop("#u2", 13.9);
+      const n = document.querySelector("#u2-t").textContent.length;
+      tl.fromTo("#u2-t", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: n * 0.045, ease: `steps(${n})` }, 14.3);
+      travel(2, 16.0, "#s2"); arrive("#s3", 16.5); pop("#u3", 16.55);
+      // the ball jumps onto the button, presses it, and goes back to the rail
+      const BX = 360, BY = 1098;
+      const jump = (x0, y0, x1, y1, h, t, d) => {
+        const top = Math.min(y0, y1) - h, up = Math.sqrt(y0 - top), down = Math.sqrt(y1 - top), du = (d * up) / (up + down);
+        tl.fromTo(B, { x: x0 }, { x: x1, duration: d, ease: "none", ...later }, t);
+        tl.fromTo(B, { y: y0 }, { y: top, duration: du, ease: "power2.out", ...later }, t);
+        tl.fromTo(B, { y: top }, { y: y1, duration: d - du, ease: "power2.in", ...later }, t + du);
+      };
+      jump(RX, NODE[2], BX, BY, 70, 16.65, 0.4);
+      tl.fromTo("#u3", { scale: 0.9 }, { scale: 1, duration: 0.3, ease: "back.out(3)", ...later }, 17.05);
+      show("#u3-done", 17.05); hide("#u3-go", 17.05);
+      jump(BX, BY, RX, NODE[2], 70, 17.07, 0.4);
+      tl.fromTo("#u3-where", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 17.15);
+
+      // ── 4. Close (18.2 – 22): the ball stops, as the dot in the name ─────
+      const DX = 632, DY = 786;
+      tl.fromTo("#how", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(12px)", duration: 0.28, ease: "power2.in" }, 18.15);
+      jump(RX, NODE[2], DX, DY, 420, 18.35, 0.9);
+      tl.fromTo(B, { scale: 0.6 }, { scale: 0.4, duration: 0.9, ease: "power1.in", ...later }, 18.35);
+      tl.fromTo("#glow", { opacity: 0.4 }, { opacity: 0, duration: 0.5, ...later }, 18.35);
+      show(["#name-a", "#name-b"], 18.55);
+      tl.fromTo("#name-a-t", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.out" }, 18.55);
+      tl.fromTo("#name-b-t", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 19.25);
+      jump(DX, DY, DX, DY, 34, 19.27, 0.26);
+      tl.fromTo("#cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 19.8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
