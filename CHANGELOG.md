@@ -6,6 +6,8 @@ Versions of the Claude Code plugin in `plugins/reelgenie`.
 
 - New skill `text-reel`: one sentence in, one vertical reel out, built with HyperFrames and saved to ReelGenie for review. Two starters: an announcement reel, and a voice-led reel where each statement holds while its line is spoken. The soundtrack is synthesised from the reel's own moves, so there is nothing to license. Skill revision `2026-12-10.6`. No change to tools, permissions or approval.
 
+- `text-reel`: both starters now carry their small-label font (JetBrains Mono 500, open licence), so labels look the same on every machine. The instructions name the one low-contrast warning that is expected, and say where the voice model is downloaded from. Tested in a Claude cloud session: both starters render in about a minute.
+
 ## 1.0.8 (16 November 2026)
 
 Fixes from a hand test of 1.0.7 with a fresh chat.

@@ -16,6 +16,8 @@
       :root { --ground: #f1ede4; --ink: #15141f; --accent: #6d4aff; --ball-hi: #a48dff; --quiet: #6b6878; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      /* The small-label font travels with the reel, so it looks the same on every machine. Inter 900 is built into HyperFrames. */
+      @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-style: normal; src: url("assets/fonts/JetBrainsMono-500.woff2") format("woff2"); }
       #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; font-weight: 900; color: var(--ink); }
       #stage, .full, .page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
       .mono { font-family: "JetBrains Mono", monospace; font-weight: 500; letter-spacing: 0; }

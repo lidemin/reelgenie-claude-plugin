@@ -7,12 +7,13 @@ description: Make a short animated text reel (9:16, about 20 seconds, bold type 
 
 One sentence in, one finished vertical reel out. Every frame is HTML and CSS, moved by a GSAP timeline and rendered to MP4 by [HyperFrames](https://hyperframes.heygen.com) (open source, Apache-2.0). Nobody opens an editor. The reel is then saved to ReelGenie, where the person watches it on their phone and approves it before anything is posted.
 
-Skill revision: `2026-12-10.6`. It needs Node.js 22 or newer and FFmpeg on the machine. Check with `node -v` and `ffmpeg -version`; if either is missing, say which and stop. The voice starter also needs `python3` with `venv`.
+Skill revision: `2026-12-10.7`. It needs Node.js 22 or newer and FFmpeg on the machine. Check with `node -v` and `ffmpeg -version`; if either is missing, say which and stop. The voice starter also needs `python3` with `venv`.
 
 On a Linux machine or container, three more things:
 - On ARM Linux, HyperFrames cannot download its own Chrome. Install the system one and point to it: `apt-get install -y chromium && export HYPERFRAMES_BROWSER_PATH=$(which chromium)`.
 - In a container, Chrome needs shared memory: start it with `--shm-size=512m` or more.
-- Rendering without a graphics card is slow: allow several minutes for a 22-second reel.
+- Rendering without a graphics card is slower: about a minute for a 22-second reel on a 4-core cloud machine, and several minutes in a small container.
+- The voice starter's first run downloads the voice model (about 350 MB) from GitHub releases (`github.com/thewh1teagle/kokoro-onnx`) and caches it in `~/.cache/hyperframes/tts/`. If the network blocks that download, say so and offer the reel without a voice; do not retry in a loop.
 
 ## 1. Get the brief
 
@@ -119,7 +120,7 @@ HyperFrames renders by jumping to each frame on its own, so everything visible m
 - A timed element has `class="clip"`, `data-start` and `data-duration`. Never animate the `.clip` element's own `display` or `visibility`; animate a child.
 - Set starting states once with `gsap.set` before the timeline, then give every later `fromTo` `immediateRender: false` (the starter's `later`), or a later move overwrites the first frame.
 - Animate `x`, `y`, `scale`, `opacity`, `filter` and `clip-path`. Never `left`, `top`, `width` or `height`, and never put a CSS `transform` on something GSAP moves.
-- Fonts that work by name: Archivo Black, Playfair Display, JetBrains Mono, Inter, Montserrat, Poppins, Oswald, Space Mono. Any other font needs an `@font-face` pointing at a file in `assets/fonts/`.
+- Fonts that work by name: Archivo Black, Playfair Display, JetBrains Mono, Inter, Montserrat, Poppins, Oswald, Space Mono. HyperFrames carries these itself, but only in a few weights (Inter 400, 700 and 900; JetBrains Mono 400 and 700). Any other font or weight needs an `@font-face` pointing at a file in `assets/fonts/`, or it will look different from one machine to the next. Both starters already carry JetBrains Mono 500 this way (open licence, in the same folder); keep that folder when you copy a starter.
 - Every `<audio>` has an `id`, and its sound has a cause on screen.
 - Words stay inside the band the apps leave free on a 1080×1920 frame: below 168 px, above 1330 px, at least 120 px from the left and 180 px from the right.
 
@@ -130,7 +131,7 @@ npx --yes hyperframes@0.10.29 check --json > check.json
 npx --yes hyperframes@0.10.29 snapshot --at 0,0.55,1.65,2.75,4.95,6.05,7.5,8.7,10.5,12.5,15.5,17.6,21
 ```
 
-- Fix every error in `check.json`, and every warning about text outside the safe area, overlapping text, low contrast or a line that is not on screen long enough to read. The two warnings about sub-compositions (`nested_structure_needs_subcomposition`, `timeline_track_too_dense`) are expected: the starter is one file on purpose.
+- Fix every error in `check.json`, and every warning about text outside the safe area, overlapping text, low contrast or a line that is not on screen long enough to read. The two warnings about sub-compositions (`nested_structure_needs_subcomposition`, `timeline_track_too_dense`) are expected: the starter is one file on purpose. One low-contrast warning is also expected: `contrast_aa_failure` with a ratio of 1:1 during a swing, where the text colour and the background are the same dark colour. That is a statement being covered by the dark as the string passes over it, which is the effect. Any other low-contrast warning is real.
 - Open the snapshot images and read them as a viewer would: spelling, line breaks, nothing cut off, the first frame already showing the hook, the ball sitting as the dot in the name at the end. Snapshot the middle of a swing too: old words on one side of the string, new on the other, both upright. Fix and repeat. Do not render a reel you have not looked at.
 
 ## 8. Render
