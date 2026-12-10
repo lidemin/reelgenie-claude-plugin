@@ -7,7 +7,12 @@ description: Make a short animated text reel (9:16, about 20 seconds, bold type 
 
 One sentence in, one finished vertical reel out. Every frame is HTML and CSS, moved by a GSAP timeline and rendered to MP4 by [HyperFrames](https://hyperframes.heygen.com) (open source, Apache-2.0). Nobody opens an editor. The reel is then saved to ReelGenie, where the person watches it on their phone and approves it before anything is posted.
 
-Skill revision: `2026-12-10.5`. It needs Node.js 22 or newer and FFmpeg on the machine. Check with `node -v` and `ffmpeg -version`; if either is missing, say which and stop.
+Skill revision: `2026-12-10.6`. It needs Node.js 22 or newer and FFmpeg on the machine. Check with `node -v` and `ffmpeg -version`; if either is missing, say which and stop. The voice starter also needs `python3` with `venv`.
+
+On a Linux machine or container, three more things:
+- On ARM Linux, HyperFrames cannot download its own Chrome. Install the system one and point to it: `apt-get install -y chromium && export HYPERFRAMES_BROWSER_PATH=$(which chromium)`.
+- In a container, Chrome needs shared memory: start it with `--shm-size=512m` or more.
+- Rendering without a graphics card is slow: allow several minutes for a 22-second reel.
 
 ## 1. Get the brief
 

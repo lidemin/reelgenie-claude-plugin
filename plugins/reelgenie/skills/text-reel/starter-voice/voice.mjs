@@ -4,7 +4,8 @@
 //   - score.json + score.wav     the soundtrack for the new length, lowered under each line
 // Run again after changing any data-say text:  node voice.mjs [--voice af_heart] [--speed 1]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { createHash } from "node:crypto";
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -21,12 +22,27 @@ if (!lamp || !close || facts.length < 2) throw new Error("index.html needs data-
 
 mkdirSync(here("./assets/voice/"), { recursive: true });
 const wavSeconds = (file) => { const b = readFileSync(file); let o = 12; while (o < b.length - 8) { const id = b.toString("ascii", o, o + 4), n = b.readUInt32LE(o + 4); if (id === "data") return n / b.readUInt32LE(28); o += 8 + n + (n % 2); } throw new Error(`no audio data in ${file}`); };
+// HyperFrames' voice needs two Python packages. If they are missing, install them once into a private
+// environment under ~/.cache/text-reel and point HyperFrames at it; nothing is installed system-wide.
+const VENV = `${homedir()}/.cache/text-reel/voice-venv`, VPY = `${VENV}/bin/python`;
+const run = (text, raw, env) => spawnSync("npx", ["--yes", "hyperframes@0.10.29", "tts", text, "--voice", VOICE, "--speed", SPEED, "--output", raw, "--json"], { encoding: "utf8", env });
+function tts(text, raw) {
+  const env = existsSync(VPY) ? { ...process.env, HYPERFRAMES_PYTHON: VPY } : process.env;
+  let r = run(text, raw, env);
+  if (r.status !== 0 && /kokoro-onnx/.test(r.stdout + r.stderr) && !existsSync(VPY)) {
+    console.log("voice: installing the voice model's Python packages (first run only)…");
+    execFileSync("python3", ["-m", "venv", VENV], { stdio: "inherit" });
+    execFileSync(VPY, ["-m", "pip", "install", "--quiet", "kokoro-onnx", "soundfile"], { stdio: "inherit" });
+    r = run(text, raw, { ...process.env, HYPERFRAMES_PYTHON: VPY });
+  }
+  if (r.status !== 0) throw new Error(`voice: could not speak "${text}"\n${(r.stdout + r.stderr).trim().split("\n").slice(-4).join("\n")}`);
+}
 function speak(text, n) {
   const key = createHash("sha1").update(`${VOICE}|${SPEED}|${text}`).digest("hex").slice(0, 10);
   const out = here(`./assets/voice/${String(n).padStart(2, "0")}-${key}.wav`).pathname;
   if (!existsSync(out)) {
     const raw = out.replace(/\.wav$/, ".raw.wav");
-    execFileSync("npx", ["--yes", "hyperframes@0.10.29", "tts", text, "--voice", VOICE, "--speed", SPEED, "--output", raw, "--json"], { stdio: ["ignore", "ignore", "inherit"] });
+    tts(text, raw);
     // Same loudness for every line, and the sample rate the renderer mixes at.
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", raw, "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "2", out]);
   }
