@@ -34,5 +34,6 @@ Then run `/mcp`, choose **reelgenie** and sign in to ReelGenie. The consent scre
 
 - **MCP server** `https://reelgenie.app/api/mcp/agent`: sign-in, uploads, review links, scheduling, publishing and post performance.
 - **Skill** `reelgenie`: how Claude makes finished slides, uploads them for private review, and asks for your approval before any delivery.
+- **Skill** `text-reel`: Claude makes a short animated text reel from one sentence (a pendulum that changes the words, a soundtrack written from the motion, an optional voiceover) and saves it for your review. Needs Node.js 22+ and FFmpeg on the machine.
 
 Setup guide: https://reelgenie.app/claude
