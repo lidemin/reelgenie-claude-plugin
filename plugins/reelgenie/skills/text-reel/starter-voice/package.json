@@ -1,0 +1,11 @@
+{
+  "name": "text-reel-voice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "node voice.mjs",
+    "check": "npx --yes hyperframes@0.10.29 check",
+    "look": "npx --yes hyperframes@0.10.29 snapshot",
+    "render": "npx --yes hyperframes@0.10.29 render --quality delivery --output reel.mp4"
+  }
+}

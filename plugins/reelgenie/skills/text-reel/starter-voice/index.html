@@ -1,0 +1,200 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Light background","default":"#f1ede4"},
+    {"id":"ink","type":"color","label":"Dark colour","default":"#15141f"},
+    {"id":"accent","type":"color","label":"Accent","default":"#6d4aff"},
+    {"id":"ball-hi","type":"color","label":"Highlight on the ball","default":"#a48dff"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #f1ede4; --ink: #15141f; --accent: #6d4aff; --ball-hi: #a48dff; --quiet: #6b6878; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      /* The small-label font travels with the reel, so it looks the same on every machine. Inter 900 is built into HyperFrames. */
+      @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-style: normal; src: url("assets/fonts/JetBrainsMono-500.woff2") format("woff2"); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; font-weight: 900; color: var(--ink); }
+      #stage, .full, .page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .mono { font-family: "JetBrains Mono", monospace; font-weight: 500; letter-spacing: 0; }
+      .acc { color: var(--accent); }
+      #light { background: var(--ground); }
+      #dark, .night { background: var(--ink); }
+
+      /* A statement: two centred lines inside the band the apps leave free (x 120 to 900), and its source. */
+      .st { position: absolute; left: 120px; top: 640px; width: 780px; text-align: center; font-size: 85px; line-height: 1.06; letter-spacing: -0.035em; }
+      .st span { display: block; white-space: nowrap; }
+      .st .src { margin-top: 84px; font-size: 28px; line-height: 1.3; color: var(--quiet); opacity: 0; }
+      .st.on .key { color: var(--accent); }
+      .st.on .src { opacity: 1; }
+      .st.big { top: 560px; font-size: 104px; line-height: 1.05; }
+      #facts { display: none; }
+
+      /* Pendulum: #mA is everything left of the string, #mB everything right of it. Each window turns
+         with the string and its .in turns back by the same amount, so the words inside stay upright. */
+      #pend, .ghost { position: absolute; left: 540px; top: -1182px; width: 0; height: 0; }
+      #string { position: absolute; left: -1.5px; top: 0; width: 3px; height: 2032px; background: var(--ink); }
+      #bob, .ghost div { position: absolute; left: -32px; top: 2000px; width: 64px; height: 64px; border-radius: 50%; }
+      #bob, .ball { background: radial-gradient(circle at 35% 30%, var(--ball-hi), var(--accent) 60%); }
+      .ghost div { background: var(--accent); }
+      #pg1 div { opacity: 0.3; } #pg2 div { opacity: 0.14; }
+      .mask { position: absolute; top: -1182px; width: 3000px; height: 3600px; overflow: hidden; }
+      .mask .in { position: absolute; left: 0; top: 0; width: 3000px; height: 3600px; }
+      #mA { left: -2460px; }
+      #mA .page { left: 2460px; top: 1182px; }
+      #mB { left: 540px; }
+      #mB .page { left: -540px; top: 1182px; }
+      .page .night { left: 0; top: 0; }
+
+      /* Lamp: #cone is a wedge of light hanging from the ball. Same trick: it turns, its .in turns back. */
+      #cone { position: absolute; left: -660px; top: 400px; width: 2400px; height: 2400px; }
+      #cone .in { position: absolute; left: 0; top: 0; width: 2400px; height: 2400px; }
+      #cone .page { left: 660px; top: -400px; background: var(--ground); }
+      .ball { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; }
+      #glow { position: absolute; left: -68px; top: -68px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, var(--ball-hi) 0%, transparent 68%); opacity: 0.75; }
+
+      /* Close: the ball is the dot in the name. */
+      #name-a { position: absolute; left: 0; top: 700px; width: 610px; text-align: right; font-size: 92px; letter-spacing: -0.04em; white-space: nowrap; }
+      #name-b { position: absolute; left: 654px; top: 700px; font-size: 92px; letter-spacing: -0.04em; white-space: nowrap; }
+      #cta-wrap { position: absolute; left: 120px; top: 880px; width: 780px; text-align: center; }
+      #cta { display: inline-block; font-size: 34px; padding: 24px 38px; border-radius: 999px; background: var(--ink); color: var(--ground); white-space: nowrap; }
+      #sources { position: absolute; left: 220px; top: 1010px; width: 580px; text-align: center; font-size: 28px; line-height: 1.5; color: var(--quiet); }
+
+      #shade { background: radial-gradient(ellipse 78% 62% at 50% 42%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.17) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26.4" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="26.4" data-track-index="1">
+        <div class="full" id="light">
+          <p class="st big" id="lt2"></p>
+          <div id="close" data-say="Made with the free text reel skill. Link in bio." data-length="5.50">
+            <p id="name-a"><span id="name-a-t">reelgenie</span></p>
+            <p id="name-b"><span id="name-b-t">app</span></p>
+            <div id="cta-wrap"><p class="mono" id="cta">free skill · link in bio</p></div>
+            <p class="mono" id="sources">Voice and music are generated<br />with the reel, not recorded</p>
+          </div>
+        </div>
+
+        <!-- The statements, in order. The first is the hook and is on screen at frame 0.
+             data-say is what the voice says while the statement is up; node voice.mjs fills in data-passes.
+             .key is the line that takes the accent colour; .src is the small line under it (a source, or nothing). -->
+        <div id="facts" data-layout-ignore>
+          <p class="st" data-say="This reel talks. Here is how it works." data-passes="3"><span>THIS REEL</span><span class="key">TALKS.</span></p>
+          <p class="st" data-say="You give Claude one sentence about what to say." data-passes="3"><span>ONE SENTENCE</span><span class="key">IS THE BRIEF</span></p>
+          <p class="st" data-say="Each line is spoken first, and the picture is timed to the voice." data-passes="4"><span>THE VOICE</span><span class="key">SETS THE PACE</span><span class="src mono">held until its line ends</span></p>
+          <p class="st" data-say="The music is written from the same moves, and drops under every line." data-passes="4"><span>THE MUSIC</span><span class="key">FOLLOWS IT</span></p>
+        </div>
+
+        <div class="mask" id="mA" data-layout-allow-overlap data-layout-allow-overflow><div class="in"><div class="page"><div class="page night" id="aD"></div></div></div></div>
+        <div class="mask" id="mB" data-layout-allow-overlap data-layout-allow-overflow><div class="in"><div class="page"><div class="page night" id="bD"></div></div></div></div>
+        <div class="ghost" id="pg2" data-layout-ignore><div></div></div>
+        <div class="ghost" id="pg1" data-layout-ignore><div></div></div>
+        <div id="pend" data-layout-ignore><div id="string"></div><div id="bob"></div></div>
+
+        <div class="full" id="dark" data-layout-ignore></div>
+        <div id="cone" data-layout-ignore><div class="in"><div class="page">
+          <p class="st big" id="lt1" data-say="Nothing goes out until you say yes." data-extra="0.00"><span>NOTHING</span><span>POSTS UNTIL</span><span class="acc">YOU SAY YES.</span></p>
+        </div></div></div>
+
+        <div class="ball" id="ball" data-layout-ignore><div id="glow"></div></div>
+        <div class="full" id="shade" data-layout-ignore></div>
+      </div>
+      <!-- voice:start -->
+      <!-- voice:end -->
+      <audio id="score" class="clip" src="assets/score.wav" data-start="0" data-duration="26.4" data-track-index="10" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const later = { immediateRender: false };
+      const show = (el, t) => tl.set(el, { opacity: 1 }, t);
+      const hide = (el, t) => tl.set(el, { opacity: 0 }, t);
+      const $ = (q) => document.querySelector(q);
+
+      // ── Build the pendulum's states from #facts ──────────────────────────
+      // Every pass of the string leaves one state behind it: the next statement, then the same statement
+      // with its key line coloured and its source shown, held for as many passes as its spoken line needs.
+      const SWING = 1.1, ANGLE = 16; // one pass = two beats of the soundtrack; degrees either side
+      const facts = [...document.querySelectorAll("#facts .st")];
+      const pages = { A: $("#mA .page"), B: $("#mB .page") }, night = { A: $("#aD"), B: $("#bD") };
+      const place = (p, on, side) => { const el = p.cloneNode(true); ["data-say", "data-passes"].forEach((a) => el.removeAttribute(a)); if (on) el.classList.add("on"); pages[side].insertBefore(el, night[side]); gsap.set(el, { opacity: 0 }); return el; };
+      const states = [];
+      facts.forEach((p, i) => { const n = Number(p.dataset.passes || 2); for (let j = 0; j < n; j++) states.push({ p, on: i === 0 || j > 0 }); });
+      const PASSES = states.length + 1; // the last pass brings the dark
+      $("#lt2").innerHTML = $("#lt1").innerHTML;
+
+      gsap.set(["#pend", ".ghost"], { transformOrigin: "0px 0px" });
+      gsap.set("#mA, #mA .in", { transformOrigin: "100% 0%" });
+      gsap.set("#mB, #mB .in", { transformOrigin: "0% 0%" });
+      gsap.set("#cone, #cone .in", { transformOrigin: "50% 0%" });
+      gsap.set(["#aD", "#bD", "#dark", "#cone", "#ball", "#lt2", "#name-a", "#name-b", "#cta", "#sources"], { opacity: 0 });
+      const TURN = ["#pend", "#mA", "#mB"], BACK = ["#mA .in", "#mB .in"];
+      gsap.set([...TURN, ".ghost"], { rotation: -ANGLE });
+      gsap.set(BACK, { rotation: ANGLE });
+
+      // ── 1. Pendulum ──────────────────────────────────────────────────────
+      // The ball starts on the right. A pass to the left uncovers window B, a pass to the right window A.
+      // A window is empty at the end of the swing away from it, which is when its words are changed.
+      const up = { A: place(facts[0], false, "A"), B: null }; // frame 0: the hook, before any colour
+      gsap.set(up.A, { opacity: 1 });
+      for (let k = 0; k < PASSES; k++) {
+        const t = k * SWING, from = k % 2 ? ANGLE : -ANGLE, side = k % 2 ? "A" : "B";
+        tl.fromTo(TURN, { rotation: from }, { rotation: -from, duration: SWING, ease: "sine.inOut", ...later }, t);
+        tl.fromTo(BACK, { rotation: -from }, { rotation: from, duration: SWING, ease: "sine.inOut", ...later }, t);
+        ["#pg1", "#pg2"].forEach((g, i) => tl.fromTo(g, { rotation: from }, { rotation: -from, duration: SWING, ease: "sine.inOut", ...later }, t + 0.035 * (i + 1)));
+        const next = k < states.length ? place(states[k].p, states[k].on, side) : night[side];
+        if (up[side]) hide(up[side], t);
+        show(next, t); up[side] = next;
+      }
+      const T2 = PASSES * SWING, endsLeft = PASSES % 2 === 1;
+      show("#dark", T2); hide(["#pend", "#mA", "#mB", ".ghost"], T2);
+
+      // ── 2. Lamp (T2, 4.4 s + data-extra) ─────────────────────────────────
+      const B = "#ball", EXTRA = Number($("#lt1").dataset.extra || 0), T3 = T2 + 4.4 + EXTRA;
+      show(B, T2);
+      tl.fromTo(B, { x: endsLeft ? -20 : 1100, y: 771 }, { x: 540, y: 400, duration: 0.55, ease: "power2.inOut" }, T2);
+      const WEDGE = "polygon(50% 0%, 26% 100%, 74% 100%)";
+      gsap.set("#cone", { rotation: 24 }); gsap.set("#cone .in", { rotation: -24 });
+      show("#cone", T2 + 0.55);
+      tl.fromTo("#cone", { clipPath: "polygon(50% 0%, 50% 100%, 50% 100%)" }, { clipPath: WEDGE, duration: 0.4, ease: "power2.out" }, T2 + 0.55);
+      const sweep = (a, b, t, d) => {
+        tl.fromTo("#cone", { rotation: a }, { rotation: b, duration: d, ease: "sine.inOut", ...later }, t);
+        tl.fromTo("#cone .in", { rotation: -a }, { rotation: -b, duration: d, ease: "sine.inOut", ...later }, t);
+      };
+      sweep(24, -22, T2 + 0.95, 1.15);
+      sweep(-22, 0, T2 + 2.1, 0.75);
+      tl.fromTo("#cone", { clipPath: WEDGE }, { clipPath: "polygon(50% 0%, -60% 100%, 160% 100%)", duration: 0.5, ease: "power2.inOut", ...later }, T2 + 3.0);
+      show("#lt2", T2 + 3.0);
+      tl.fromTo("#dark", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.in", ...later }, T2 + 3.15);
+      hide("#cone", T2 + 3.5);
+      tl.fromTo("#glow", { opacity: 0.75 }, { opacity: 0.3, duration: 0.4, ...later }, T2 + 3.15);
+
+      // ── 3. Close (T3, data-length): the ball stops, as the dot in the name ─
+      const DX = 632, DY = 786;
+      const jump = (x0, y0, x1, y1, h, t, d) => {
+        const top = Math.min(y0, y1) - h, a = Math.sqrt(y0 - top), b = Math.sqrt(y1 - top), du = (d * a) / (a + b);
+        tl.fromTo(B, { x: x0 }, { x: x1, duration: d, ease: "none", ...later }, t);
+        tl.fromTo(B, { y: y0 }, { y: top, duration: du, ease: "power2.out", ...later }, t);
+        tl.fromTo(B, { y: top }, { y: y1, duration: d - du, ease: "power2.in", ...later }, t + du);
+      };
+      tl.fromTo("#lt2", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power2.in", ...later }, T3);
+      jump(540, 400, DX, DY, 150, T3 + 0.2, 0.9);
+      tl.fromTo(B, { scale: 1 }, { scale: 0.4, duration: 0.9, ease: "power1.in" }, T3 + 0.2);
+      tl.fromTo("#glow", { opacity: 0.3 }, { opacity: 0, duration: 0.5, ...later }, T3 + 0.2);
+      show(["#name-a", "#name-b"], T3 + 0.4);
+      tl.fromTo("#name-a-t", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.out" }, T3 + 0.4);
+      tl.fromTo("#name-b-t", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, T3 + 1.1);
+      jump(DX, DY, DX, DY, 34, T3 + 1.12, 0.26);
+      tl.fromTo("#cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, T3 + 1.4);
+      tl.fromTo("#sources", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T3 + 1.4);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
